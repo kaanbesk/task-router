@@ -130,7 +130,7 @@ def read_quotas(agy_path: str | None, now: datetime) -> dict[str, Quota]:
     result['codex'] = read_codex_quota(now)
     if agy_path:
         try:
-            with tempfile.TemporaryDirectory(prefix='task-router-quota-') as neutral:
+            with tempfile.TemporaryDirectory(prefix='task-router-quota-', ignore_cleanup_errors=True) as neutral:
                 proc = subprocess.run(
                     [agy_path, 'usage'], cwd=neutral, capture_output=True, timeout=60,
                     encoding='utf-8', errors='replace',

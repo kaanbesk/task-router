@@ -29,7 +29,7 @@ def find_codex() -> str | None:
 
 def _query(command: list[str]) -> subprocess.CompletedProcess | None:
     try:
-        with tempfile.TemporaryDirectory(prefix='task-router-detect-') as neutral:
+        with tempfile.TemporaryDirectory(prefix='task-router-detect-', ignore_cleanup_errors=True) as neutral:
             return subprocess.run(
                 command, cwd=neutral, capture_output=True, timeout=60,
                 encoding='utf-8', errors='replace',
