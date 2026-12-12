@@ -77,18 +77,29 @@ def _candidates(task: Task, cfg: dict, quotas: dict[str, Quota], now: datetime,
         candidate.fit = (2 if task.kind in settings['strengths'] else 0)
         candidate.fit += int(task.level == 'simple' and 'small' in settings['strengths'])
 
-    any_strength = any(c.fit > 0 for c in considered)
+    def below_floor(candidate: Candidate) -> bool:
+        if candidate.tool == 'claude':
+            return False
+        remaining = effective_remaining(_quota(candidate.quota_key, quotas))
+        return remaining < cfg['floors'][candidate.value]
+
+    # Work never waits: if every tool that lists this strength is below its floor,
+    # the remaining tools take it as a fallback.
+    listed = any(c.fit > 0 for c in considered)
+    available_strength = any(c.fit > 0 and not below_floor(c) for c in considered)
     for candidate in considered:
-        if candidate.fit == 0 and any_strength:
+        if candidate.fit == 0 and available_strength:
             candidate.eligible, candidate.reason = False, 'not a strength'
+        elif candidate.fit == 0:
+            candidate.reason = ('no available tool lists this strength' if listed
+                                else 'no tool lists this strength')
         else:
-            candidate.reason = ('no tool lists this strength' if not any_strength
-                                else f'strength fit {candidate.fit}')
+            candidate.reason = f'strength fit {candidate.fit}'
 
         quota = _quota(candidate.quota_key, quotas)
         remaining = effective_remaining(quota)
         floor = cfg['floors'][candidate.value]
-        if candidate.eligible and candidate.tool != 'claude' and remaining < floor:
+        if candidate.eligible and below_floor(candidate):
             candidate.eligible = False
             candidate.reason = f'below floor {remaining:g}% < {floor:g}%'
 
@@ -145,6 +156,8 @@ def decide(task: Task, cfg: dict, quotas: dict[str, Quota], now: datetime,
 def explain(decision: Decision) -> str:
     lines = [f'{"✓" if c.eligible else "✗"} {c.tool} {c.model or "-"} — {c.reason}'
              for c in decision.candidates]
+    if decision.worker is None:
+        lines.append('No tool is available for this task.')
     reviewer = decision.reviewer
     suffix = f' reviewer={reviewer.tool}:{reviewer.model}' if reviewer is not None else ''
     lines.append(f'Review: {decision.review}{suffix}')

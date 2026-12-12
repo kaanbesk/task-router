@@ -67,6 +67,24 @@ class RoutingTests(unittest.TestCase):
         self.assertFalse(self.candidate(result, 'codex').eligible)
         self.assertIn('not a strength', self.candidate(result, 'codex').reason)
 
+    def test_work_never_waits_when_only_strong_tool_is_below_floor(self):
+        # Only agy lists research and it is below floor: another tool must take it.
+        self.enable('agy', ['research'])
+        self.enable('codex', ['code'])
+        self.quotas['agy:claude-gpt'] = Quota('agy:claude-gpt', 0, None)
+        self.quotas['agy:gemini'] = Quota('agy:gemini', 1, None)
+        result = decide(Task('research', 'medium'), self.cfg, self.quotas, NOW)
+        self.assertIsNotNone(result.worker)
+        self.assertEqual(result.worker.tool, 'codex')
+        self.assertIn('no available tool lists this strength', result.worker.reason)
+        self.assertIn('below floor', self.candidate(result, 'agy').reason)
+
+    def test_explain_says_when_nothing_is_available(self):
+        self.cfg['tools']['claude']['enabled'] = False
+        result = decide(Task('code', 'medium'), self.cfg, self.quotas, NOW)
+        self.assertIsNone(result.worker)
+        self.assertIn('No tool is available for this task.', explain(result))
+
     def test_only_claude_installed_routes_everything_to_claude(self):
         self.cfg['tools']['claude']['installed'] = False
         for kind in ('code', 'research', 'writing', 'visual', 'architecture'):
