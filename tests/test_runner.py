@@ -15,7 +15,7 @@ def candidate(tool='agy'):
 
 class RunnerTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1])
+        self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.directory = Path(self.tmp.name)
         env = patch.dict(os.environ, TASK_ROUTER_HOME=str(self.directory / 'data'))

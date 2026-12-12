@@ -24,7 +24,7 @@ def event(used, reset, timestamp=None):
 
 class QuotaTests(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1] / '.dev')
+        temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         temporary_root = patch('tempfile.tempdir', temporary.name)
         temporary_root.start()
@@ -106,7 +106,7 @@ class QuotaTests(unittest.TestCase):
             self.assertEqual(read_quotas('agy', NOW)['agy:gemini'].remaining, 70)
 
     def test_read_codex_quota_newest_file_with_hit_and_cutoff(self):
-        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1] / '.dev') as directory:
+        with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             sessions = root / '.codex' / 'sessions' / 'nested'
             sessions.mkdir(parents=True)

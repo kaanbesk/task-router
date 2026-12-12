@@ -19,7 +19,7 @@ def detected(codex=False, agy=False):
 
 class CliTests(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1])
+        tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.directory = Path(tmp.name)
         env = patch.dict(os.environ, TASK_ROUTER_HOME=tmp.name)

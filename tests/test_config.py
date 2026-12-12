@@ -9,7 +9,7 @@ from task_router import config
 
 class ConfigTests(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1] / '.dev')
+        tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         env = patch.dict(os.environ, {'TASK_ROUTER_HOME': str(self.root)})
