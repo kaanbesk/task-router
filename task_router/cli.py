@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 from . import config
-from .detect import detect, suggest_model
+from .detect import detect, installed_tools, suggest_model
 from .quota import read_quotas
 from .route import Task, decide, explain, next_level
 from .runner import run, mechanical_checks
@@ -121,11 +121,11 @@ def _check():
         if cfg is None:
             print(json.dumps({'systemMessage': 'task-router is not set up yet. Run /task-router:route-setup to configure it.'}))
             return 0
-        info = detect()
+        found = installed_tools()
         messages = []
         labels = {'codex': 'Codex CLI', 'agy': 'Antigravity CLI', 'claude': 'Claude'}
         for name, settings in cfg['tools'].items():
-            installed = info[name]['installed']
+            installed = found[name]
             if installed != settings['installed']:
                 settings['installed'] = installed
                 message = (f'{labels[name]} is now available; run /task-router:route-setup to enable it.'
@@ -133,8 +133,8 @@ def _check():
                 messages.append(message)
         if messages:
             config.save(cfg)
-            for message in messages:
-                print(json.dumps({'systemMessage': message}))
+            # A hook must print a single JSON object.
+            print(json.dumps({'systemMessage': ' '.join(messages)}))
     except Exception:
         # SessionStart must never stop the caller, even if local state is broken.
         pass

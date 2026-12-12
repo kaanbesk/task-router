@@ -62,6 +62,11 @@ def _cached_models() -> list[str] | None:
     return models
 
 
+def installed_tools() -> dict[str, bool]:
+    """Cheap check for the session-start hook: no subprocess, no usage reading."""
+    return {'claude': True, 'agy': find_agy() is not None, 'codex': find_codex() is not None}
+
+
 def detect() -> dict[str, dict]:
     result = {'claude': {
         'installed': True, 'path': None, 'version': None, 'signed_in': True,

@@ -79,12 +79,13 @@ class CliTests(unittest.TestCase):
         cfg = config.default_config()
         cfg['tools']['codex']['installed'] = True
         config.save(cfg)
-        self.assertIn('Codex CLI is no longer found', self.invoke(['check'])[1])
-        self.assertEqual((0, ''), self.invoke(['check']))
+        with patch.object(cli, 'installed_tools', return_value={'claude': True, 'agy': False, 'codex': False}):
+            self.assertIn('Codex CLI is no longer found', self.invoke(['check'])[1])
+            self.assertEqual((0, ''), self.invoke(['check']))
 
     def test_check_never_raises(self):
         config.save(config.default_config())
-        with patch.object(cli, 'detect', side_effect=RuntimeError('unavailable')):
+        with patch.object(cli, 'installed_tools', side_effect=RuntimeError('unavailable')):
             self.assertEqual(0, self.invoke(['check'])[0])
 
     def test_setup_validates_enums_and_boolean(self):
@@ -168,9 +169,27 @@ class CliTests(unittest.TestCase):
 
     def test_check_new_tool_reports_once(self):
         config.save(config.default_config())
-        with patch.object(cli, 'detect', return_value=detected(codex=True)):
+        with patch.object(cli, 'installed_tools', return_value={'claude': True, 'agy': False, 'codex': True}):
             self.assertIn('is now available', self.invoke(['check'])[1])
             self.assertEqual((0, ''), self.invoke(['check']))
+
+    def test_check_does_not_run_full_detection(self):
+        # Session start must stay fast: no model listing, no usage reading.
+        cfg = config.default_config()
+        config.save(cfg)
+        with patch.object(cli, 'detect', side_effect=AssertionError('full detection at session start')),                 patch.object(cli, 'installed_tools', return_value={'claude': True, 'agy': False, 'codex': False}):
+            self.assertEqual((0, ''), self.invoke(['check']))
+
+    def test_check_prints_one_json_object(self):
+        cfg = config.default_config()
+        cfg['tools']['codex']['installed'] = True
+        config.save(cfg)
+        with patch.object(cli, 'installed_tools', return_value={'claude': True, 'agy': True, 'codex': False}):
+            code, output = self.invoke(['check'])
+        self.assertEqual(0, code)
+        message = json.loads(output)['systemMessage']
+        self.assertIn('Codex CLI is no longer found', message)
+        self.assertIn('Antigravity CLI is now available', message)
 
     def test_setup_invalid_json(self):
         self.assertEqual(2, self.invoke(['setup', '--answers', '-'], '{')[0])

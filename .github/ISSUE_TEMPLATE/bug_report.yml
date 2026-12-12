@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: explain
+    attributes:
+      label: Output of detect and explain
+      description: |
+        Output of `bash scripts/task-router detect` and of `/task-router:route --explain <task>` (or the CLI equivalent). Remove anything private first.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: task-router version
+      description: From `.claude-plugin/plugin.json`.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: Windows version, Python version, Claude Code version, Codex / Antigravity CLI versions.
