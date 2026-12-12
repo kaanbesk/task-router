@@ -1,0 +1,16 @@
+{
+  "description": "Quietly checks which tools are installed at session start; prints a line only when setup is missing or something changed.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/task-router\" check",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
