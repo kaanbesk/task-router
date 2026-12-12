@@ -35,7 +35,7 @@ It is built around one rule: **fit first, then value.**
 In Claude Code:
 
 ```
-/plugin marketplace add OWNER/task-router
+/plugin marketplace add kaanbesk/task-router
 /plugin install task-router@task-router
 ```
 
@@ -84,16 +84,25 @@ At the start of each session the plugin quietly checks which tools are installed
 
 ## Command line
 
-The plugin puts `task-router` on Claude's Bash PATH. You can also run it from the plugin folder with `python -m task_router`:
+The skills run `scripts/task-router` from the plugin folder (a small bash launcher that finds Python 3.10+). You can run it yourself from a clone of this repository:
 
 ```
-task-router detect          # what is installed and signed in
-task-router quota           # current usage per tool
-task-router show-config     # your saved setup
-task-router route --explain --kind code --level simple --dir . --task task.txt
+bash scripts/task-router detect          # what is installed and signed in
+bash scripts/task-router quota           # current usage per tool
+bash scripts/task-router show-config     # your saved setup
+bash scripts/task-router route --explain --kind code --level simple --dir . --task task.txt
 ```
+
+Without bash: `python -m task_router <command>` from the repository root.
 
 Exit codes for `route` and `review`: `0` done, `2` worker failed, `3` nothing available or setup missing, `10` Claude should do it (a `DELEGATE` line names the model).
+
+## Known limitations
+
+- Tested on Windows 11 with Python 3.14. The code is checked to parse as Python 3.10, but it has not been run on 3.10–3.13.
+- Claude's own usage cannot be read by a plugin, so Claude is never skipped for low usage; its value setting still applies.
+- On Windows, Codex's sandbox may block commands such as `python` or `git` inside a worker run. Mechanical checks and reviews then run in your Claude session.
+- Small, low-effort models sometimes answer without using their tools. Reviews by a stronger model (medium tasks and up by default) catch this; for simple tasks, read the report.
 
 ## Uninstall
 

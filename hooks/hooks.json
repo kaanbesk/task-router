@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/task-router\" check",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/task-router\" check",
             "timeout": 30
           }
         ]

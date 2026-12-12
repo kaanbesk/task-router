@@ -9,7 +9,7 @@ argument-hint: "[--explain] <task description>"
 
 The user asked you to route this task: `$ARGUMENTS`
 
-`task-router` is a command on your Bash PATH (from this plugin's `bin/`). It never calls Claude itself; when Claude is the best fit it tells you to do the work.
+Run the tool as `bash "${CLAUDE_PLUGIN_ROOT}/scripts/task-router"` (written out in full in the commands below). It never calls Claude itself; when Claude is the best fit it tells you to do the work.
 
 ## 1. Classify
 
@@ -27,7 +27,7 @@ Decide whether the worker may edit files (`--write`). Default is read-only; use 
 If the arguments start with `--explain`, run:
 
 ```bash
-task-router route --explain --kind <kind> --level <level> --dir "<project folder>" --task -  <<'EOF'
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/task-router" route --explain --kind <kind> --level <level> --dir "<project folder>" --task -  <<'EOF'
 <task text>
 EOF
 ```
@@ -39,7 +39,7 @@ Show the output to the user as is and stop. Nothing is run and no usage is spent
 Write the full task text (with the context a fresh worker needs: goal, files, constraints, what "done" means) and run:
 
 ```bash
-task-router route --kind <kind> --level <level> --dir "<project folder>" [--write] [--test "<cmd>"] --task - <<'EOF'
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/task-router" route --kind <kind> --level <level> --dir "<project folder>" [--write] [--test "<cmd>"] --task - <<'EOF'
 <task text>
 EOF
 ```
@@ -58,7 +58,7 @@ Always check the result yourself briefly: do the changed files match the task, d
 If the summary says `review: yes reviewer=<tool:model>`, run:
 
 ```bash
-task-router review --kind <kind> --level <level> --dir "<project folder>" --report "<report path>" --worker <worker tool>
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/task-router" review --kind <kind> --level <level> --dir "<project folder>" --report "<report path>" --worker <worker tool>
 ```
 
 Exit `10` means do the review with a subagent on the given model (read-only: it must not edit files). Report the review findings to the user, most severe first. Fixing them is your decision with the user; do not loop the worker automatically.

@@ -27,9 +27,9 @@ Show this text as is:
 
 ## 2. Detect
 
-Run `task-router detect --json` and show a short table: tool, installed, signed in, version, whether reset times are available. If the command is not found or says Python is missing, show the error, point to the Requirements and stop.
+Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/task-router" detect --json` and show a short table: tool, installed, signed in, version, whether reset times are available. If the command is not found or says Python is missing, show the error, point to the Requirements and stop.
 
-If `task-router` already has a saved setup (`task-router show-config` prints it), say so and use the saved answers as the defaults below.
+If task-router already has a saved setup (`bash "${CLAUDE_PLUGIN_ROOT}/scripts/task-router" show-config` prints it), say so and use the saved answers as the defaults below.
 
 ## 3. Ask, per installed tool
 
@@ -65,7 +65,7 @@ Build this JSON (strength ids: `code`, `research`, `writing`, `visual`, `archite
 Run:
 
 ```bash
-task-router setup --answers - <<'EOF'
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/task-router" setup --answers - <<'EOF'
 <the JSON>
 EOF
 ```
