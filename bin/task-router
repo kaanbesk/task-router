@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Resolve the plugin independently of the caller's working directory.
+plugin_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)" || exit 2
+export PYTHONPATH="$plugin_root"
+export PYTHONIOENCODING=utf-8
+
+for candidate in py python3 python; do
+    command -v "$candidate" >/dev/null 2>&1 || continue
+    interpreter=("$candidate")
+    if [[ "$candidate" == py ]]; then
+        interpreter+=(-3)
+    fi
+    if "${interpreter[@]}" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
+        exec "${interpreter[@]}" -m task_router "$@"
+    fi
+done
+printf '%s\n' 'task-router needs Python 3.10 or newer (see README).' >&2
+exit 2
