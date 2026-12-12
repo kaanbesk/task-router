@@ -43,7 +43,7 @@ class RunnerTests(unittest.TestCase):
         header = runner.task_header(Path('/project'), False)
         self.assertNotIn('C:/Users', header)
         self.assertNotIn('Python:', header)
-        self.assertIn('may not edit', header)
+        self.assertIn('Do not create, edit or delete files', header)
 
     def execute(self, report='', stderr='', code=0, tool='agy'):
         def fake(command, **kwargs):

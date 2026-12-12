@@ -34,8 +34,12 @@ def _options():
 
 
 def task_header(workdir: Path, write: bool) -> str:
-    permission = 'you may edit files only in this directory' if write else 'you may not edit files'
+    permission = ('You may read files in this directory and edit files only inside it'
+                  if write else
+                  'You may read any file in this directory and run read-only commands '
+                  '(listing, searching, viewing). Do not create, edit or delete files')
     return (f'Working directory: {workdir}\n{permission}.\n'
+            'Do the task with the files; read-only does not mean you should not read them.\n'
             'Finish with a full report: what you did, files changed, '
             'verification run and result, open risks.\n\n')
 
