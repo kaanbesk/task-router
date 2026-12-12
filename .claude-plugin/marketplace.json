@@ -1,0 +1,14 @@
+{
+  "name": "task-router",
+  "description": "task-router: route Claude Code tasks to Claude, Codex CLI or Antigravity CLI by fit and usage value.",
+  "owner": {
+    "name": "TODO-author"
+  },
+  "plugins": [
+    {
+      "name": "task-router",
+      "source": "./",
+      "description": "Route tasks to the best fitting tool with quota awareness and result review. Requires Python 3.10+; Codex CLI and Antigravity CLI optional."
+    }
+  ]
+}

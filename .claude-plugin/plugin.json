@@ -1,0 +1,8 @@
+{
+  "name": "task-router",
+  "version": "0.1.0",
+  "description": "Route tasks to the best fitting tool with quota awareness and result review. Requires Python 3.10+; Codex CLI and Antigravity CLI optional.",
+  "license": "MIT",
+  "keywords": ["routing", "codex", "antigravity", "quota", "delegation"],
+  "author": {"name": "TODO-author"}
+}
